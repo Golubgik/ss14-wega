@@ -6,6 +6,7 @@ namespace Content.Server.Cloning;
 
 public sealed partial class CloningSystem
 {
+    [Dependency] private InitialBodySystem _initBody = default!;
     public void SubscriptionsInitialize()
     {
         SubscribeLocalEvent<InitialBodyComponent, CloningEvent>(OnCloneInitialBody);
@@ -16,8 +17,6 @@ public sealed partial class CloningSystem
         if (!args.Settings.EventComponents.Contains(Factory.GetRegistration(ent.Comp.GetType()).Name))
             return;
 
-        var cloneInitialBody = EnsureComp<InitialBodyComponent>(args.CloneUid);
-        cloneInitialBody.Organs = new Dictionary<ProtoId<OrganCategoryPrototype>, EntProtoId<OrganComponent>>(ent.Comp.Organs);
-        cloneInitialBody.Relationships = ent.Comp.Relationships is not null ? new Dictionary<ProtoId<OrganCategoryPrototype>, HashSet<ProtoId<OrganCategoryPrototype>>>(ent.Comp.Relationships) : null;
+        _initBody.CopyComponent(ent, args.CloneUid);
     }
 }

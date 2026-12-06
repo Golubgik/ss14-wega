@@ -1,8 +1,8 @@
-using System.Numerics;
+using Content.Shared.Teleportation.Components; // Corvax-Wega-Shadekin
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
-using Content.Shared.Teleportation.Components; // Corvax-Wega-Shadekin
+using System.Numerics;
 
 namespace Content.Shared.Body;
 
@@ -70,5 +70,13 @@ public sealed partial class InitialBodySystem : EntitySystem
                 _organRelation.Relate(parentUid, childUid);
             }
         }
+    }
+
+    // Wega
+    public void CopyComponent(Entity<InitialBodyComponent> source, EntityUid target)
+    {
+        var cloneInitialBody = EnsureComp<InitialBodyComponent>(target);
+        cloneInitialBody.Organs = new Dictionary<ProtoId<OrganCategoryPrototype>, EntProtoId<OrganComponent>>(source.Comp.Organs);
+        cloneInitialBody.Relationships = source.Comp.Relationships != null ? new Dictionary<ProtoId<OrganCategoryPrototype>, HashSet<ProtoId<OrganCategoryPrototype>>>(source.Comp.Relationships) : null;
     }
 }

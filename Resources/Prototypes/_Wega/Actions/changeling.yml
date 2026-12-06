@@ -25,7 +25,7 @@
   description: "Regenerate all the lost organs."
   components:
   - type: Action
-    checkCanInteract: false 
+    checkCanInteract: false
     raiseOnAction: true
     useDelay: 10
   - type: DoAfterArgs

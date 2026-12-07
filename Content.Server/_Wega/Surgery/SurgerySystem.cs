@@ -43,7 +43,7 @@ public sealed partial class SurgerySystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private OrganRelationSystem _organRelation = default!;
+    [Dependency] private InitialBodySystem _initialbody = default!;
 
     private static readonly ProtoId<EmotePrototype> Scream = "Scream";
     private static readonly ProtoId<DamageTypePrototype> BluntDamage = "Blunt";
@@ -213,22 +213,7 @@ public sealed partial class SurgerySystem : EntitySystem
             spawned[organCategory] = newOrgan;
         }
 
-        if (initialBody.Relationships is null)
-            return;
-
-        foreach (var (partId, parentUid) in spawned)
-        {
-            if (!initialBody.Relationships.TryGetValue(partId, out var children))
-                continue;
-
-            foreach (var childId in children)
-            {
-                if (!spawned.TryGetValue(childId, out var childUid))
-                    continue;
-
-                _organRelation.Relate(parentUid, childUid);
-            }
-        }
+        _initialbody.CreateRelate(initialBody, spawned);
     }
 
     private void RegenerateMissingLimbs(Entity<OperatedComponent> entity)

@@ -43,6 +43,7 @@ public sealed partial class SurgerySystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private OrganRelationSystem _organRelation = default!;
 
     private static readonly ProtoId<EmotePrototype> Scream = "Scream";
     private static readonly ProtoId<DamageTypePrototype> BluntDamage = "Blunt";
@@ -192,6 +193,8 @@ public sealed partial class SurgerySystem : EntitySystem
         if (!TryComp<InitialBodyComponent>(entity, out var initialBody))
             return;
 
+        var spawned = new Dictionary<ProtoId<OrganCategoryPrototype>, EntityUid>();
+
         foreach (var (organCategory, organProto) in initialBody.Organs)
         {
             if (existingOrgans.Contains(organCategory))
@@ -206,6 +209,25 @@ public sealed partial class SurgerySystem : EntitySystem
 
             var gotInsertedEvent = new OrganGotInsertedEvent(entity);
             RaiseLocalEvent(newOrgan, ref gotInsertedEvent);
+
+            spawned[organCategory] = newOrgan;
+        }
+
+        if (initialBody.Relationships is null)
+            return;
+
+        foreach (var (partId, parentUid) in spawned)
+        {
+            if (!initialBody.Relationships.TryGetValue(partId, out var children))
+                continue;
+
+            foreach (var childId in children)
+            {
+                if (!spawned.TryGetValue(childId, out var childUid))
+                    continue;
+
+                _organRelation.Relate(parentUid, childUid);
+            }
         }
     }
 
